@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "select": {
+      "source": {
+        "default": "mdi:import"
+      }
+    },
+    "switch": {
+      "mute": {
+        "default": "mdi:volume-high",
+        "state": {
+          "on": "mdi:volume-off"
+        }
+      }
+    }
+  }
+}

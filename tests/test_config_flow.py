@@ -154,3 +154,10 @@ async def test_reconfigure_to_other_entrys_address_aborts(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_port_field_suggests_a_bridge_port(hass: HomeAssistant) -> None:
+    """Seen on hardware: without a suggestion the UI pre-filled the minimum, 1."""
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    port_key = next(k for k in result["data_schema"].schema if k == "port")
+    assert port_key.description == {"suggested_value": 8899}

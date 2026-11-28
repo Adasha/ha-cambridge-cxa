@@ -12,7 +12,7 @@
         "data_description": {
           "model": "CXA61 support follows the same documented protocol but has not been tested on hardware.",
           "host": "IP address or hostname of the serial bridge. Reserve this address in your router.",
-          "port": "The TCP server port configured on the bridge."
+          "port": "The TCP server port configured on the bridge (often 8899 on USR bridges; check yours)."
         }
       },
       "reconfigure": {
@@ -71,6 +71,18 @@
     },
     "invalid_source": {
       "message": "Unknown source: {source}."
+    }
+  },
+  "entity": {
+    "select": {
+      "source": {
+        "name": "Source"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mute"
+      }
     }
   }
 }

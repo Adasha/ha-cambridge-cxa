@@ -6,31 +6,19 @@ No volume and no playback controls, because the protocol defines neither.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable
-
 from homeassistant.components.media_player import (
     MediaPlayerDeviceClass,
     MediaPlayerEntity,
     MediaPlayerEntityFeature,
     MediaPlayerState,
 )
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import CXAConfigEntry
-from .client import (
-    AmplifierState,
-    CXAClient,
-    CXAError,
-    CXANotConfirmedError,
-    CXANotConnectedError,
-    CXARejectedError,
-    CXATimeoutError,
-)
-from .const import DOMAIN, MANUFACTURER
+from .const import DOMAIN
+from .entity import CXAEntity
 
 # Commands are serialized in the client anyway; don't let HA fan them out.
 PARALLEL_UPDATES = 1
@@ -52,50 +40,20 @@ async def async_setup_entry(
     async_add_entities([CXAMediaPlayer(entry)])
 
 
-class CXAMediaPlayer(MediaPlayerEntity):
+class CXAMediaPlayer(CXAEntity, MediaPlayerEntity):
     """The amplifier. All state comes from the amplifier's own replies."""
 
-    _attr_has_entity_name = True
     _attr_name = None
-    _attr_should_poll = False
     _attr_device_class = MediaPlayerDeviceClass.RECEIVER
     _attr_supported_features = SUPPORTED_FEATURES
 
     def __init__(self, entry: CXAConfigEntry) -> None:
-        self._client: CXAClient = entry.runtime_data
-        assert entry.unique_id is not None
-        self._attr_unique_id = entry.unique_id
+        super().__init__(entry, None)
         self._sources = self._client.sources  # code -> name
         self._codes = {name: code for code, name in self._sources.items()}
         self._attr_source_list = list(self._sources.values())
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id)},
-            name=entry.title,
-            manufacturer=MANUFACTURER,
-            model=self._client.model.value,
-            sw_version=self._client.state.firmware_version,
-        )
-
-    async def async_added_to_hass(self) -> None:
-        """Subscribe to pushed state changes."""
-        self.async_on_remove(self._client.add_listener(self._on_state))
-
-    @callback
-    def _on_state(self, state: AmplifierState) -> None:
-        self._update_firmware(state.firmware_version)
-        self.async_write_ha_state()
-
-    def _update_firmware(self, firmware: str | None) -> None:
-        if not firmware or self.device_entry is None or self.device_entry.sw_version == firmware:
-            return
-        dr.async_get(self.hass).async_update_device(self.device_entry.id, sw_version=firmware)
 
     # -- state --
-
-    @property
-    def available(self) -> bool:
-        """Unavailable means no synced connection; standby is shown as off."""
-        return self._client.state.available
 
     @property
     def state(self) -> MediaPlayerState | None:
@@ -140,30 +98,3 @@ class CXAMediaPlayer(MediaPlayerEntity):
                 translation_placeholders={"source": source},
             )
         await self._run(self._client.async_set_source(code))
-
-    async def _run(self, command: Awaitable[None]) -> None:
-        """Turn client errors into user-facing HA errors. Never report false success."""
-        try:
-            await command
-        except CXANotConnectedError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="not_connected"
-            ) from err
-        except CXATimeoutError as err:
-            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="timeout") from err
-        except CXARejectedError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="rejected",
-                translation_placeholders={"reason": err.error.description},
-            ) from err
-        except CXANotConfirmedError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="not_confirmed"
-            ) from err
-        except CXAError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="command_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
