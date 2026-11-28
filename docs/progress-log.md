@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-11-28: stable 0.1.0 (owner's decision)
+- At the owner's request, version `0.1.0` follows the beta the same day; the recommendation to wait about a week for real use was declined. Manifest set to `0.1.0`; README status and install steps (no pre-release step needed) and PLAN updated. Milestone 5 done.
+- Release `v0.1.0` (marked latest) follows after merge, with the owner's go-ahead on the notes.
+
 ## 2026-11-28: first beta published and installed through the Marketplace
 - Owner approved; `v0.1.0b1` published as a GitHub pre-release on `main` (`cccfb1e`), after CI passed there.
 - Owner's HA (2026.11.2): fresh backup, then the repository added via Marketplace **Add from link** (the owner connected GitHub themselves), **Include pre-releases** switched on, `v0.1.0b1` installed over the manual copy, HA restarted. The existing device and its 3 entities were kept; the integration page shows version 0.1.0b1 and the new icon. Updates now come through the Marketplace.
