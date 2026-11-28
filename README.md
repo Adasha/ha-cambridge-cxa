@@ -1,17 +1,17 @@
 # Cambridge Audio CXA (Local Serial Bridge) for Home Assistant
 
-> **Status: pre-alpha.** Checked against a real CXA81 through a USR-W610 (2026-11-28): with the probe tool, status, push updates, and power, mute and source control all work; in Home Assistant (2026.11.2 on a Synology), setup works, the state follows the remote, and mute and source commands from HA are confirmed by the amplifier. After a bridge power cycle it went unavailable within 90 s and recovered by itself 12 s after the bridge came back.
+> **Status: 0.1.0, first stable release** (2026-11-28), after a short same-day beta. Tested on one original CXA81 only. Checked against a real CXA81 through a USR-W610 (2026-11-28): with the probe tool, status, push updates, and power, mute and source control all work; in Home Assistant (2026.11.2 on a Synology), setup works, the state follows the remote, and mute and source commands from HA are confirmed by the amplifier. After a bridge power cycle it went unavailable within 90 s and recovered by itself 12 s after the bridge came back.
 
 This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectable but untested) over its RS232 port. The connection goes through a transparent Wi-Fi/Ethernet-to-serial bridge such as the PUSR USR-W610. Everything is local: no cloud, no phone app and no extra container.
 
 ## Project status
 | Milestone | Status |
 |---|---|
-| 1. Protocol encoder/parser | Done (tested against the simulator) |
-| 2. Async client, simulator, hardware probe | Done (tested against the simulator) |
-| 3. Home Assistant setup screen and entity | Done (tested against the simulator) |
+| 1. Protocol encoder/parser | Done |
+| 2. Async client, simulator, hardware probe | Done |
+| 3. Home Assistant setup screen and entities | Done |
 | 4. Validation on a real CXA81 + USR-W610 | Done: probe, Home Assistant setup and control, and recovery after a bridge power cycle all pass ([checklist](docs/hardware-validation.md)) |
-| 5. HACS release (beta, then stable) | Beta `0.1.0b1` published; stable after real use |
+| 5. HACS release (beta, then stable) | Done: `0.1.0` (beta `0.1.0b1` before it) |
 
 ## Compatibility
 | Component | Status |
@@ -27,7 +27,7 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 
 ### With HACS (recommended)
 1. In HACS (in Home Assistant 2026.11 it's built in as **Marketplace**), add `https://github.com/supercolliderBE/ha-cambridge-cxa` as a custom repository (Marketplace: **Add from link**; this asks you to connect GitHub once). Choose type **Integration** if asked.
-2. Open **Cambridge Audio CXA (Local Serial Bridge)**. Releases are betas for now (`0.1.0b1` is the first): in its menu (⋮) choose **Include pre-releases**, then **Install**.
+2. Open **Cambridge Audio CXA (Local Serial Bridge)** and choose **Install**. (To also get beta versions, choose **Include pre-releases** in its menu (⋮) first.)
 3. Restart Home Assistant, then add the integration as in step 4 below.
 
 ### Manually
