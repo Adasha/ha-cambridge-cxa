@@ -11,7 +11,7 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 | 2. Async client, simulator, hardware probe | Done (tested against the simulator) |
 | 3. Home Assistant setup screen and entity | Done (tested against the simulator) |
 | 4. Validation on a real CXA81 + USR-W610 | Done: probe, Home Assistant setup and control, and recovery after a bridge power cycle all pass ([checklist](docs/hardware-validation.md)) |
-| 5. HACS release (beta, then stable) | After real-hardware validation |
+| 5. HACS release (beta, then stable) | Beta `0.1.0b1` published; stable after real use |
 
 ## Compatibility
 | Component | Status |
@@ -26,8 +26,8 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 ## Installation
 
 ### With HACS (recommended)
-1. In HACS, open the menu (⋮) → **Custom repositories**, add `https://github.com/supercolliderBE/ha-cambridge-cxa` with type **Integration**.
-2. Find **Cambridge Audio CXA (Local Serial Bridge)** in HACS and download it. Releases are betas for now (`0.1.0b1` is the first); enable beta versions for this repository if HACS doesn't offer it.
+1. In HACS (in Home Assistant 2026.11 it's built in as **Marketplace**), add `https://github.com/supercolliderBE/ha-cambridge-cxa` as a custom repository (Marketplace: **Add from link**; this asks you to connect GitHub once). Choose type **Integration** if asked.
+2. Open **Cambridge Audio CXA (Local Serial Bridge)**. Releases are betas for now (`0.1.0b1` is the first): in its menu (⋮) choose **Include pre-releases**, then **Install**.
 3. Restart Home Assistant, then add the integration as in step 4 below.
 
 ### Manually
