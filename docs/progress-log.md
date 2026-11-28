@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-11-28: probe listen fix and a hardware-based mock mode
+- `tools/probe.py`: `--listen N` is now a fixed N-second window. Before, each received frame restarted it (on hardware it ran about 2 minutes instead of 30 s). New test; the old probe hangs on it.
+- `tools/mock_amplifier.py`: new standby mode `observed_cxa81`, copied from the real unit (hardware-validation.md runs C and E). Not the default, so existing tests are unchanged.
+- 3 new tests (168 total), stable across 4 runs. No integration code changed.
+
 ## 2026-11-28: first contact with the real CXA81
 - The owner set up the USR-W610 (STA, TCP server, 9600 8N1) and connected it to the CXA81. Five probe runs, all from a Mac on the LAN; results in hardware-validation.md (H1–H10) and a new "Observed on hardware" table in protocol-evidence.md. The bridge address is not recorded anywhere in the repo.
 - First run failed (exit 1): the bridge's serial settings were wrong, and the amplifier's pushes arrived as `00`/`e0` garbage. After the owner fixed them, everything answered: both group formats, all queries, and pushes from the remote.

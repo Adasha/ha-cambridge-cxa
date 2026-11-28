@@ -72,12 +72,22 @@ class Probe:
         self.writer.write(payload)
         await self.writer.drain()
 
-    async def collect(self, first_timeout: float, quiet: float) -> list[Any]:
-        """Read until no bytes arrive for `quiet` s, waiting `first_timeout` for the first."""
+    async def collect(
+        self, first_timeout: float, quiet: float, deadline: float | None = None
+    ) -> list[Any]:
+        """Read until no bytes arrive for `quiet` s, waiting `first_timeout` for the first.
+
+        With `deadline` (a `time.monotonic()` value), also stop at that moment,
+        however much data keeps arriving.
+        """
         items: list[Any] = []
         timeout = first_timeout
         start = time.monotonic()
         while True:
+            if deadline is not None:
+                timeout = min(timeout, deadline - time.monotonic())
+                if timeout <= 0:
+                    break
             try:
                 async with asyncio.timeout(timeout):
                     data = await self.reader.read(1024)
@@ -140,7 +150,9 @@ async def run(args: argparse.Namespace) -> int:
 
         if args.listen:
             print(f"\n== Listening {args.listen}s for unsolicited messages (use the remote now) ==")
-            await probe.collect(first_timeout=args.listen, quiet=args.listen)
+            # A fixed window: pushes during it must not extend it.
+            deadline = time.monotonic() + args.listen
+            await probe.collect(first_timeout=args.listen, quiet=args.listen, deadline=deadline)
 
         writer.close()
         probe.log("CLOSE")
