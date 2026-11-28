@@ -549,3 +549,63 @@ async def test_reader_crash_triggers_reconnect(
     await wait_for(lambda: client.state.available is False)
     await wait_for(lambda: client.state.available is True)
     assert client.state.muted is True
+
+
+# --- a second TCP client on the bridge (H13: not supported, but must not mislead) ----
+# The mock forwards every reply to every client, like one shared serial line. Whether
+# the real W610 does the same is untested; these tests pin down our side only.
+
+
+async def _second_client(amp: MockAmplifier) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    return await asyncio.open_connection(HOST, amp.port)  # type: ignore[attr-defined]
+
+
+async def test_second_client_queries_do_not_disturb_state(
+    amp: MockAmplifier, client: CXAClient
+) -> None:
+    _, writer = await _second_client(amp)
+    try:
+        for query in (b"#1,01\r", b"#1,03\r", b"#3,01\r", b"#13,02\r"):
+            writer.write(query)
+        await writer.drain()
+        await asyncio.sleep(0.1)  # the replies reach our client as unsolicited frames
+        assert client.state == AmplifierState(
+            available=True,
+            power=True,
+            muted=False,
+            source="20",
+            protocol_version="1.0",
+            firmware_version="SYNTHETIC-0.0",
+        )
+        await client.async_set_mute(True)  # and our own commands still work
+        assert client.state.muted is True
+    finally:
+        writer.close()
+
+
+async def test_second_client_write_is_reflected(amp: MockAmplifier, client: CXAClient) -> None:
+    _, writer = await _second_client(amp)
+    try:
+        writer.write(b"#3,04,04\r")
+        await writer.drain()
+        await wait_for(lambda: client.state.source == "04")
+    finally:
+        writer.close()
+
+
+async def test_foreign_reply_during_our_setter_is_never_a_false_success(
+    amp: MockAmplifier, client: CXAClient
+) -> None:
+    """Replies carry no request ID: another client's reply can arrive first.
+
+    The setter's value check must then refuse to report success, and the real
+    reply (which follows) still sets the state.
+    """
+    amp.behaviour.reply_delay = 0.15
+    task = asyncio.create_task(client.async_set_mute(True))
+    await asyncio.sleep(0.03)
+    await amp.send_raw(b"#02,03,0\r")  # e.g. the answer to someone else's mute query
+    with pytest.raises(CXANotConfirmedError):
+        await task
+    await wait_for(lambda: client.state.muted is True)  # the amplifier's own reply wins
+    assert amp.state.muted is True

@@ -28,7 +28,7 @@ Real-device claims require an entry here. Simulator results are listed separatel
 | H10 | Source codes on a Mk II, if applicable | probe | **Not applicable**: this unit is the original CXA81. Codes `00` A1, `01` A2, `04` D1, `14` Bluetooth matched the owner's button presses in order (run B). |
 | H11 | Wi-Fi interruption → unavailable → automatic recovery | HA on Synology: entity state history | pending |
 | H12 | Bridge power cycle and HA restart recovery | HA on Synology | pending |
-| H13 | Behaviour with a second TCP client connected | probe in two terminals | pending |
+| H13 | Behaviour with a second TCP client connected | probe in two terminals | **Not tested on hardware: single client by design** (owner decision, 2026-11-28; no second client is planned). How the W610 shares replies between clients is unknown. Our side is covered in simulation: with every reply forwarded to every client, another client's queries and writes keep the state correct, and a foreign reply during our setter raises `CXANotConfirmedError` instead of a false success (`test_client.py`). |
 | H14 | Setup from the HA UI on the real install: read-only test passes, no state change on the amplifier | HA on Synology + probe transcript | **Pass** (2026-11-28, HA 2026.11.2 Container on Synology). Setup succeeded; the device shows firmware `04000G01A61E`. No probe transcript was taken during setup, so "no state change" rests on the code and tests. |
 | H15 | Power, mute and source commands from HA are confirmed; front-panel changes appear in HA (latency) | HA on Synology | **Pass, except latency not measured** (2026-11-28, after PR #9 was installed). From the device page: mute off, mute on, source D1, source A2; each was confirmed in HA within about a second with no error, and logged in the activity log. HA shows a change only after the amplifier's confirming reply, so the state is the amplifier's own; the owner did not separately report what the amplifier's display showed. Remote changes: power on/off appeared in the activity log; source and mute changes appeared in the entity state (`source: A2`, `is_volume_muted: true`). Power commands from HA were not repeated after PR #9 (power was tested from the probe, run E). The source select and mute switch show the current values on the device page, which the media player dialog did not (no mute button without volume, no current source). |
 | H16 | The HA container can reach the bridge (Docker networking on Synology) | HA setup succeeds | **Pass** (2026-11-28). |
@@ -58,12 +58,12 @@ HA 2026.11.2, Container on Synology; bridge address left out on purpose.
 | A1 Balanced (H9) | Source A1 Balanced, then A1, then back to A2: all confirmed, no errors. |
 
 ## Simulator and validator results (not hardware evidence)
-Latest: 2026-11-28, branch `feat/source-select-mute-switch`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **177 passed**, stable across 3 consecutive runs.
+Latest: 2026-11-28, branch `test/second-client`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **180 passed**, stable across 3 consecutive runs.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | `test_protocol.py` | 83 | Byte-exact documented examples, malformed input, stream framing |
-| `test_client.py` | 47 | Client against the mock over loopback TCP |
+| `test_client.py` | 50 | Client against the mock over loopback TCP, including a second TCP client |
 | `test_tools.py` | 8 | Probe is read-only by default, fixed listen window; mock error replies and observed standby mode |
 | `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_select_switch.py`, `test_diagnostics.py` | 39 | The integration inside HA's test harness, against the mock |
 

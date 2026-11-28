@@ -21,7 +21,7 @@ Home Assistant (container)
 - **Setters** check that the reply's value matches the request. If not, they raise `CXANotConfirmedError`, so success is never reported falsely.
 
 ## Correlation limits
-The protocol has no transaction IDs, so replies are matched only by `(group, number)`. If a request times out and its reply arrives late, that reply can satisfy a later request with the same key. State remains correct (the frame is still authoritative), but the later command's verdict can be wrong. The value check on setters narrows this window. A second TCP client on the bridge (the W610 allows up to 24) would break correlation further, so the docs advise running a single client.
+The protocol has no transaction IDs, so replies are matched only by `(group, number)`. If a request times out and its reply arrives late, that reply can satisfy a later request with the same key. State remains correct (the frame is still authoritative), but the later command's verdict can be wrong. The value check on setters narrows this window. A second TCP client on the bridge (the W610 allows up to 24) would break correlation further, so the docs advise running a single client. Tests in `test_client.py` simulate one (with replies forwarded to every client): state stays correct, and a foreign reply during a setter is reported as not confirmed, never as success.
 
 ## Connection lifecycle
 1. `start()` connects, clears power/mute/source to *unknown*, and requires an answer to the **power query** as proof of life. It then reads mute, source, protocol and firmware versions, tolerating failures, and marks the client available. If anything fails, nothing is left running, so HA can retry setup.
