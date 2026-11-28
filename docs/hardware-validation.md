@@ -30,7 +30,7 @@ Real-device claims require an entry here. Simulator results are listed separatel
 | H12 | Bridge power cycle and HA restart recovery | HA on Synology | pending |
 | H13 | Behaviour with a second TCP client connected | probe in two terminals | pending |
 | H14 | Setup from the HA UI on the real install: read-only test passes, no state change on the amplifier | HA on Synology + probe transcript | **Pass** (2026-11-28, HA 2026.11.2 Container on Synology). Setup succeeded; the device shows firmware `04000G01A61E`. No probe transcript was taken during setup, so "no state change" rests on the code and tests. |
-| H15 | Power, mute and source commands from HA are confirmed; front-panel changes appear in HA (latency) | HA on Synology | **Partly.** Remote power on/off appeared in the HA activity log, and after the owner changed source and mute on the remote the entity reported `source: A2`, `is_volume_muted: true`. Commands from HA and latency not yet measured. **Usability gap found:** HA's media player dialog shows no mute button without a volume control, does not show the current source, and the activity log records only on/off. Addressed by the source select and mute switch (2026-11-28 branch `feat/source-select-mute-switch`), not yet tested on hardware. |
+| H15 | Power, mute and source commands from HA are confirmed; front-panel changes appear in HA (latency) | HA on Synology | **Pass, except latency not measured** (2026-11-28, after PR #9 was installed). From the device page: mute off, mute on, source D1, source A2; each was confirmed in HA within about a second with no error, and logged in the activity log. HA shows a change only after the amplifier's confirming reply, so the state is the amplifier's own; the owner did not separately report what the amplifier's display showed. Remote changes: power on/off appeared in the activity log; source and mute changes appeared in the entity state (`source: A2`, `is_volume_muted: true`). Power commands from HA were not repeated after PR #9 (power was tested from the probe, run E). The source select and mute switch show the current values on the device page, which the media player dialog did not (no mute button without volume, no current source). |
 | H16 | The HA container can reach the bridge (Docker networking on Synology) | HA setup succeeds | **Pass** (2026-11-28). |
 
 ## Probe sessions (2026-11-28)
@@ -45,6 +45,16 @@ All runs used `tools/probe.py` from a Mac on the same LAN. The bridge address is
 | E | `--allow-writes`: standby, then on; then a read-only run | All exit 0. `#1,02,0` → `#02,01,0` after 1180 ms. `#1,02,1` → `#02,01,1`, `#04,01,00`, `#02,03,0` after 3014 ms. The read-only run right afterwards was answered normally. |
 
 Writes used unpadded groups (the probe default). Padded writes were not tried.
+
+## Home Assistant sessions (2026-11-28)
+HA 2026.11.2, Container on Synology; bridge address left out on purpose.
+
+| Step | Result |
+|---|---|
+| Install (main after PR #8) | Fresh HA backup first; folder copied with DSM File Station; HA restarted. Setup passed (H14, H16). Media player only. |
+| Remote use | Power on/off logged in the activity log; source and mute visible only in the entity's attributes (`source: A2`, `is_volume_muted: true`). The media player dialog showed no mute button and no current source. |
+| Update (main after PR #9) | Fresh backup first; files overwritten in place; HA restarted. Device page showed Mute (on) and Source (A2), matching the amplifier. |
+| Commands from HA | Mute off → on, source D1 → A2: all confirmed, no errors, each logged in the activity log (H15). Amplifier left as found: on, muted, A2. |
 
 ## Simulator and validator results (not hardware evidence)
 Latest: 2026-11-28, branch `feat/source-select-mute-switch`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **177 passed**, stable across 3 consecutive runs.

@@ -15,7 +15,7 @@ The status of each milestone is kept current here. For details of what changed a
 | 1 | Scaffold, protocol encoder/parser, typed events, unit tests | **Done** (2026-11-25) |
 | 2 | Async TCP client, reconnect/resync, stateful mock, read-only probe CLI, tests | **Done** (2026-11-25) |
 | 3 | HA MVP: config flow (+ reconfigure), setup/unload, `media_player`, diagnostics, HA tests | **Done** (2026-11-25, simulator only) |
-| 4 | Hardware validation on CXA81 + USR-W610 (see checklist) | **In progress.** Probe validation done 2026-11-28 (H1–H8 answered; power, mute and source control work). Setup in HA on the Synology works (H14, H16); state follows the remote. Open: commands from HA (H15), reliability (H11–H12), second client (H13), A1 Balanced |
+| 4 | Hardware validation on CXA81 + USR-W610 (see checklist) | **In progress.** Probe validation done 2026-11-28 (H1–H8 answered; power, mute and source control work). In HA on the Synology: setup works (H14, H16), state follows the remote, and mute and source commands from HA are confirmed (H15; latency not measured). Open: reliability (H11–H12), second client (H13), A1 Balanced (H9) |
 | 5 | Release: brand icon, HACS/hassfest green, docs, beta tag, then stable | After 4. hassfest already passes; HACS fails only on the brand icon |
 
 ### Milestone 3 design (as built)
