@@ -55,7 +55,7 @@ Source and mute have their own entities because Home Assistant's media player di
 | `custom_components/cambridge_cxa_home/media_player.py` | The amplifier entity |
 | `custom_components/cambridge_cxa_home/select.py`, `switch.py` | Source select and mute switch |
 | `custom_components/cambridge_cxa_home/diagnostics.py` | Diagnostics download (address redacted) |
-| `tests/` | 177 tests: protocol, client, tools, and HA-level tests against the simulator |
+| `tests/` | 180 tests: protocol, client, tools, and HA-level tests against the simulator |
 | `tools/mock_amplifier.py` | Simulated amplifier for development and tests |
 | `tools/probe.py` | Read-only hardware probe (Python 3.11+, stdlib only) |
 | `docs/` | [Plan](docs/PLAN.md), [architecture](docs/architecture.md), [protocol evidence](docs/protocol-evidence.md), [hardware setup](docs/hardware-setup.md), [validation](docs/hardware-validation.md), [progress log](docs/progress-log.md) |

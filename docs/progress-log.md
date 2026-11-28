@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-11-28: second TCP client (H13) settled by simulation
+- The owner will only ever run Home Assistant on the bridge, so H13 is recorded as "single client by design", not tested on hardware.
+- 3 new client tests (180 total) with a second TCP client on the mock, which forwards every reply to every client: foreign queries and writes keep the state correct, and a foreign reply during our setter raises `CXANotConfirmedError` (never a false success). No code changed.
+
 ## 2026-11-28: source and mute controls checked on the real amplifier
 - Installed `main` after PR #9 on the owner's HA (fresh backup first, files overwritten in place via DSM, HA restarted). The device page showed Mute (on) and Source (A2), matching the amplifier.
 - From HA: mute off and on, source D1 and back to A2. All confirmed by the amplifier, no errors, each logged in the activity log. H15 passes except that latency was not measured. Amplifier left as found.
