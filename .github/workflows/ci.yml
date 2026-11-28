@@ -24,7 +24,6 @@ jobs:
       - name: Test
         run: uv run pytest -q
 
-  # HACS validation stays manual-only until milestone 5 adds brand/icon.png.
   hassfest:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +31,6 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

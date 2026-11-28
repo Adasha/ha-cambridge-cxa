@@ -16,16 +16,21 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 ## Compatibility
 | Component | Status |
 |---|---|
-| Home Assistant | Minimum **2026.11.0**, the release line the maintainer runs (2026.11.2). Automated tests still run against 2026.10.4, because no 2026.11 test harness has been released yet. Not yet tested in a running HA. |
+| Home Assistant | Minimum **2026.11.0**, the release line the maintainer runs (2026.11.2). Automated tests still run against 2026.10.4, because no 2026.11 test harness has been released yet. Tested on hardware in HA 2026.11.2 (Container on Synology). |
 | Install types | Any that allow custom integrations (Container, OS, Supervised, Core). No extra add-on or container needed. |
-| Amplifiers | **CXA81 (original): protocol verified on one unit** (firmware `04000G01A61E`, protocol 1.1) with the probe; not yet in Home Assistant. CXA61: selectable in setup, untested. Mk II: unknown. |
+| Amplifiers | **CXA81 (original): verified on one unit** (firmware `04000G01A61E`, protocol 1.1), with the probe and in Home Assistant. CXA61: selectable in setup, untested. Mk II: unknown. |
 | Bridges | **PUSR USR-W610: works** (TCP server, transparent, 9600 8N1; see [hardware setup](docs/hardware-setup.md)). Any transparent TCP-server-to-RS232 bridge at 9600 8N1 should work in principle. |
 
 **Not supported, by design:** volume. Cambridge's serial protocol defines no volume commands, so this integration shows no volume slider and no fake volume state. Playback controls are not supported either.
 
-## Installation (manual, for testing)
-HACS installation will follow the first hardware-tested beta.
+## Installation
 
+### With HACS (recommended)
+1. In HACS, open the menu (⋮) → **Custom repositories**, add `https://github.com/supercolliderBE/ha-cambridge-cxa` with type **Integration**.
+2. Find **Cambridge Audio CXA (Local Serial Bridge)** in HACS and download it. Releases are betas for now (`0.1.0b1` is the first); enable beta versions for this repository if HACS doesn't offer it.
+3. Restart Home Assistant, then add the integration as in step 4 below.
+
+### Manually
 1. Back up your Home Assistant configuration folder.
 2. Copy `custom_components/cambridge_cxa_home/` from this repository into `<config>/custom_components/`.
 3. Restart Home Assistant.
@@ -58,6 +63,8 @@ Source and mute have their own entities because Home Assistant's media player di
 | `tests/` | 180 tests: protocol, client, tools, and HA-level tests against the simulator |
 | `tools/mock_amplifier.py` | Simulated amplifier for development and tests |
 | `tools/probe.py` | Read-only hardware probe (Python 3.11+, stdlib only) |
+| `custom_components/cambridge_cxa_home/brand/` | The integration's own icon (an original drawing, no third-party logos) |
+| `tools/make_brand_icon.py` | Regenerates that icon (`uv run --with pillow ...`) |
 | `docs/` | [Plan](docs/PLAN.md), [architecture](docs/architecture.md), [protocol evidence](docs/protocol-evidence.md), [hardware setup](docs/hardware-setup.md), [validation](docs/hardware-validation.md), [progress log](docs/progress-log.md) |
 
 ## Development
