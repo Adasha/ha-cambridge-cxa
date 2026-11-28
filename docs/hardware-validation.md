@@ -47,19 +47,19 @@ All runs used `tools/probe.py` from a Mac on the same LAN. The bridge address is
 Writes used unpadded groups (the probe default). Padded writes were not tried.
 
 ## Simulator and validator results (not hardware evidence)
-Latest: 2026-11-25, `main` after PR #3. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **165 passed**, stable across 6 consecutive runs.
+Latest: 2026-11-28, branch `fix/probe-listen-mock-standby`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **168 passed**, stable across 4 consecutive runs.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | `test_protocol.py` | 83 | Byte-exact documented examples, malformed input, stream framing |
-| `test_client.py` | 46 | Client against the mock over loopback TCP |
-| `test_tools.py` | 6 | Probe is read-only by default; mock error replies |
+| `test_client.py` | 47 | Client against the mock over loopback TCP |
+| `test_tools.py` | 8 | Probe is read-only by default, fixed listen window; mock error replies and observed standby mode |
 | `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_diagnostics.py` | 30 | The integration inside HA's test harness, against the mock |
 
 Official validators (GitHub Actions): **hassfest passes**. **HACS action: 9 of 10 checks pass**; the only failure is the missing `brand/icon.png` (Milestone 5).
 
 Not yet done: a run in a real, running HA instance with its UI (planned before the hardware beta).
 
-The mock simulates both group-format policies, three standby behaviours, delayed and slow-wake replies, 1-byte fragmentation, CRLF, coalesced and noisy frames, duplicate setter notifications, a silent amplifier behind a live TCP socket, abrupt disconnects, a bridge restart and a half-open link.
+The mock simulates both group-format policies, four standby behaviours (one of them, `observed_cxa81`, copied from the real unit), delayed and slow-wake replies, 1-byte fragmentation, CRLF, coalesced and noisy frames, duplicate setter notifications, a silent amplifier behind a live TCP socket, abrupt disconnects, a bridge restart and a half-open link.
 
-**Known gap between the mock and the real amplifier:** none of the mock's three standby behaviours matches what run C showed. The real CXA81 rejects mute and source with `00,04` but still answers version queries; the mock's `reject_all_but_power` also rejects the version queries. The client tolerates both, but the mock should gain this behaviour.
+**Mock standby mode from hardware:** `observed_cxa81` reproduces runs C and E: power and version queries answered, mute and source commands rejected with `00,04`, and waking (by command or remote) sends power, source and mute together. It is used in `test_client.py` and `test_tools.py`; the mock's default is still `queries_ok`, so the older tests keep their meaning.

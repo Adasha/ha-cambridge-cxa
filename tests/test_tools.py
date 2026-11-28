@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import contextlib
 import socket
+import time
 
 import pytest
 
@@ -63,6 +66,32 @@ async def test_probe_writes_only_with_opt_in(amp: MockAmplifier) -> None:
     assert amp.state.source == "05"
 
 
+async def test_probe_listen_window_is_fixed(amp: MockAmplifier) -> None:
+    """Pushes during --listen must not extend the window (seen on hardware)."""
+
+    async def keep_pushing() -> None:
+        muted = False
+        while True:
+            muted = not muted
+            await amp.front_panel(muted=muted)
+            # Slower than the 0.05 s quiet gap (queries still end), faster than
+            # the 0.5 s listen window (which used to restart on every push).
+            await asyncio.sleep(0.2)
+
+    pusher = asyncio.create_task(keep_pushing())
+    try:
+        started = time.monotonic()
+        async with asyncio.timeout(5):  # fail, don't hang, if the window restarts
+            assert await probe.run(_args(amp.port, listen=0.5)) == 0  # type: ignore[attr-defined]
+        elapsed = time.monotonic() - started
+    finally:
+        pusher.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await pusher
+    # Five queries plus a 0.5 s window; without the fix this never ends while pushes flow.
+    assert elapsed < 2.0
+
+
 def test_probe_cli_refuses_writes_without_opt_in(monkeypatch, capsys) -> None:
     monkeypatch.setattr("sys.argv", ["probe.py", HOST, "1", "--set-power", "on"])
     with pytest.raises(SystemExit):
@@ -76,3 +105,22 @@ async def test_mock_reports_documented_errors(amp: MockAmplifier) -> None:
     assert proc(b"#1,09") == ["#00,02"]  # unknown number
     assert proc(b"#1,02,5") == ["#00,03"]  # bad data
     assert proc(b"#3,04,10") == ["#00,03"]  # MP3 is not a CXA81 source
+
+
+async def test_mock_observed_cxa81_standby(amp: MockAmplifier) -> None:
+    """Mirrors hardware-validation.md runs C and E."""
+    amp.behaviour.standby_mode = "observed_cxa81"
+    amp.behaviour.protocol_version = "1.1"
+    amp.state = MockState(power=False, muted=False, source="00")
+    proc = amp._process
+    assert proc(b"#1,01") == ["#02,01,0"]
+    assert proc(b"#01,01") == ["#02,01,0"]
+    assert proc(b"#1,03") == ["#00,04"]
+    assert proc(b"#3,01") == ["#00,04"]
+    assert proc(b"#1,04,1") == ["#00,04"]
+    assert proc(b"#3,04,04") == ["#00,04"]
+    assert proc(b"#13,01") == ["#14,01,1.1"]
+    assert proc(b"#13,02")[0].startswith("#14,02,")
+    assert proc(b"#1,02,1") == ["#02,01,1", "#04,01,00", "#02,03,0"]
+    assert proc(b"#1,02,1") == ["#02,01,1"]  # already on: no wake burst
+    assert proc(b"#1,02,0") == ["#02,01,0"]

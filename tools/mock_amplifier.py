@@ -32,8 +32,12 @@ SOURCE_CODES = {
 }
 
 GroupAcceptance = Literal["both", "unpadded", "padded"]
-# How the unit treats non-power commands while in standby. Undocumented.
-StandbyMode = Literal["queries_ok", "reject_all_but_power", "silent"]
+# How the unit treats non-power commands while in standby. Undocumented by
+# Cambridge. "observed_cxa81" reproduces what one original CXA81 did on
+# 2026-11-28 (docs/hardware-validation.md, runs C and E): power and version
+# queries are answered, mute and source commands get 00,04, and waking sends
+# power, source and mute together. The other modes remain assumptions.
+StandbyMode = Literal["queries_ok", "reject_all_but_power", "silent", "observed_cxa81"]
 
 
 @dataclass
@@ -116,8 +120,12 @@ class MockAmplifier:
     ) -> None:
         """Change state as if by IR remote or front panel; push the documented reply."""
         if power is not None:
+            waking = power and not self.state.power
             self.state.power = power
             await self.broadcast(f"#02,01,{int(power)}")
+            if waking and self.behaviour.standby_mode == "observed_cxa81":
+                for frame in self._wake_extras():
+                    await self.broadcast(frame)
         if muted is not None:
             self.state.muted = muted
             await self.broadcast(f"#02,03,{int(muted)}")
@@ -216,6 +224,8 @@ class MockAmplifier:
                 return None
             if self.behaviour.standby_mode == "reject_all_but_power":
                 return ["#00,04"]
+            if self.behaviour.standby_mode == "observed_cxa81" and group in (1, 3):
+                return ["#00,04"]
 
         if group == 1:
             if number == 1:
@@ -223,7 +233,10 @@ class MockAmplifier:
             if number == 2:
                 if data not in ("0", "1"):
                     return ["#00,03"]
+                waking = standby and data == "1"
                 self.state.power = data == "1"
+                if waking and self.behaviour.standby_mode == "observed_cxa81":
+                    return self._setter_reply(f"#02,01,{data}") + self._wake_extras()
                 return self._setter_reply(f"#02,01,{data}")
             if number == 3:
                 return [f"#02,03,{int(self.state.muted)}"]
@@ -260,6 +273,10 @@ class MockAmplifier:
         if number == 2:
             return [f"#14,02,{self.behaviour.firmware_version}"]
         return ["#00,02"]
+
+    def _wake_extras(self) -> list[str]:
+        """Source and mute, sent right after the power reply on waking (observed)."""
+        return [f"#04,01,{self.state.source}", f"#02,03,{int(self.state.muted)}"]
 
     def _setter_reply(self, frame: str) -> list[str]:
         if self.behaviour.duplicate_notifications:
@@ -319,7 +336,7 @@ async def _main() -> None:
     parser.add_argument("--standby", action="store_true", help="start in standby")
     parser.add_argument(
         "--standby-mode",
-        choices=["queries_ok", "reject_all_but_power", "silent"],
+        choices=["queries_ok", "reject_all_but_power", "silent", "observed_cxa81"],
         default="queries_ok",
     )
     parser.add_argument(

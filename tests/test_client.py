@@ -180,6 +180,27 @@ async def test_start_in_standby_with_rejected_queries(amp: MockAmplifier) -> Non
         await c.stop()
 
 
+async def test_start_in_standby_like_observed_cxa81(amp: MockAmplifier) -> None:
+    """The behaviour seen on a real CXA81: versions answered, mute/source rejected."""
+    amp.state = MockState(power=False, muted=True, source="04")
+    amp.behaviour.standby_mode = "observed_cxa81"
+    c = _client(amp)
+    await c.start()
+    try:
+        assert (c.state.available, c.state.power, c.state.muted, c.state.source) == (
+            True,
+            False,
+            None,
+            None,
+        )
+        assert c.state.protocol_version is not None
+        assert c.state.firmware_version is not None
+        await c.async_set_power(True)
+        assert (c.state.power, c.state.muted, c.state.source) == (True, True, "04")
+    finally:
+        await c.stop()
+
+
 async def test_double_start_rejected(client: CXAClient) -> None:
     with pytest.raises(RuntimeError):
         await client.start()

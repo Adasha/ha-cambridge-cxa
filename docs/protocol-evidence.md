@@ -72,7 +72,7 @@ One original (Mk I) CXA81 behind a USR-W610. Details: [hardware-validation.md](h
 | Unknown | Handling | Mock knob |
 |---|---|---|
 | **Group padding of requests.** Request examples are unpadded (`#1,01`, `#3,04,02`), which contradicts the `gg` format. Reply and error examples are padded (`#02,01,1`, `#00,01`). | Default: documented example form (`GroupFormat.UNPADDED`); `PADDED` available. The parser accepts both. **Observed: the CXA81 accepts both.** | `accept_group_format` |
-| Which commands work in standby | Nothing in standby is assumed except the power query. Unanswered or rejected mute/source queries leave the values *unknown* (`None`). **Observed: mute/source rejected with `00,04`, version queries answered.** No mock mode matches this exactly yet. | `standby_mode` |
+| Which commands work in standby | Nothing in standby is assumed except the power query. Unanswered or rejected mute/source queries leave the values *unknown* (`None`). **Observed: mute/source rejected with `00,04`, version queries answered.** The mock's `observed_cxa81` mode reproduces this, including the wake burst. | `standby_mode` |
 | Whether a setter also produces a separate push frame | Duplicates are harmless: state updates are idempotent, and an extra frame with no pending request is just an event. **Observed: no duplicate on the CXA81.** | `duplicate_notifications` |
 | Reply latency, wake-up time from standby | Request timeout 3 s, power timeout 10 s, both configurable. **Observed: about 0.1 s and 3.0 s.** | `reply_delay`, `power_on_delay` |
 | Line endings added by the bridge | A stray LF is ignored. **Observed: the W610 adds none.** | `line_ending` |
