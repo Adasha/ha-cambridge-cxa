@@ -24,7 +24,7 @@ Real-device claims require an entry here. Simulator results are listed separatel
 | H6 | Setter replies: is the 02,01/02,03/04,01 frame sent? Once or twice? | `--allow-writes` runs | **Yes, once.** Every setter is answered by exactly one matching state reply with the new value (runs D, E). |
 | H7 | Wake-up time from standby until the power reply | probe timing | Power-on command: reply after **3.0 s**, sent together with source and mute (`#02,01,1` `#04,01,00` `#02,03,0`). Standby command: reply after **1.2 s**. A read-only run started a few seconds after the wake reply got normal answers for power, mute and source (run E). |
 | H8 | Unsolicited pushes from the remote and front panel; latency (target < 2 s in HA) | probe `--listen` | **Pushes work** for mute, source and power from the IR remote (runs B, C). A remote power-on pushes power, source and mute together. Front panel and end-to-end latency in HA: not yet measured. |
-| H9 | A1 Balanced reported as `20` and distinct from A1 `00` | probe | pending (A1 Balanced not selected yet) |
+| H9 | A1 Balanced reported as `20` and distinct from A1 `00` | probe | **Pass** (2026-11-28, from HA). Selecting A1 Balanced (`#3,04,20`) and then A1 (`#3,04,00`) were each confirmed. The client accepts a setter only when the reply carries the requested code, so the amplifier answered `20` and `00` respectively. No raw transcript was taken for this step. |
 | H10 | Source codes on a Mk II, if applicable | probe | **Not applicable**: this unit is the original CXA81. Codes `00` A1, `01` A2, `04` D1, `14` Bluetooth matched the owner's button presses in order (run B). |
 | H11 | Wi-Fi interruption → unavailable → automatic recovery | HA on Synology: entity state history | pending |
 | H12 | Bridge power cycle and HA restart recovery | HA on Synology | pending |
@@ -55,6 +55,7 @@ HA 2026.11.2, Container on Synology; bridge address left out on purpose.
 | Remote use | Power on/off logged in the activity log; source and mute visible only in the entity's attributes (`source: A2`, `is_volume_muted: true`). The media player dialog showed no mute button and no current source. |
 | Update (main after PR #9) | Fresh backup first; files overwritten in place; HA restarted. Device page showed Mute (on) and Source (A2), matching the amplifier. |
 | Commands from HA | Mute off → on, source D1 → A2: all confirmed, no errors, each logged in the activity log (H15). Amplifier left as found: on, muted, A2. |
+| A1 Balanced (H9) | Source A1 Balanced, then A1, then back to A2: all confirmed, no errors. |
 
 ## Simulator and validator results (not hardware evidence)
 Latest: 2026-11-28, branch `feat/source-select-mute-switch`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **177 passed**, stable across 3 consecutive runs.

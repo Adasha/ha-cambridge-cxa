@@ -3,6 +3,7 @@
 ## 2026-11-28: source and mute controls checked on the real amplifier
 - Installed `main` after PR #9 on the owner's HA (fresh backup first, files overwritten in place via DSM, HA restarted). The device page showed Mute (on) and Source (A2), matching the amplifier.
 - From HA: mute off and on, source D1 and back to A2. All confirmed by the amplifier, no errors, each logged in the activity log. H15 passes except that latency was not measured. Amplifier left as found.
+- H9: from HA, A1 Balanced and then A1 were each confirmed, so the amplifier reports `20` and `00` separately. Amplifier returned to A2.
 - Docs only in this change; no code or tests changed (177 tests).
 
 ## 2026-11-28: first run in the real Home Assistant; source and mute entities
