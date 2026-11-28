@@ -68,7 +68,7 @@ Latest: 2026-11-28, branch `test/second-client`. Command: `uv run pytest -q`. En
 | `test_tools.py` | 8 | Probe is read-only by default, fixed listen window; mock error replies and observed standby mode |
 | `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_select_switch.py`, `test_diagnostics.py` | 39 | The integration inside HA's test harness, against the mock |
 
-Official validators (GitHub Actions): **hassfest passes**. **HACS action: 9 of 10 checks pass**; the only failure is the missing `brand/icon.png` (Milestone 5).
+Official validators (GitHub Actions): **hassfest passes**. **HACS action: all 10 checks pass** (first on PR #13, 2026-11-28, after the brand icon was added). It now runs on every PR.
 
 A real, running HA instance with its UI: done on the owner's Synology on 2026-11-28 (H14–H16 above), with the media player only.
 
