@@ -5,12 +5,12 @@ Real-device claims require an entry here. Simulator results are listed separatel
 ## Environment
 | Item | Value |
 |---|---|
-| Amplifier model / Mk II? | CXA81, original or Mk II: _unconfirmed_ (rear label not yet read) |
+| Amplifier model / Mk II? | CXA81, **original (Mk I)**, per the owner (2026-11-28) |
 | Firmware (14,02 reply) | `04000G01A61E` (observed 2026-11-28) |
 | Protocol version (14,01 reply) | `1.1` (observed 2026-11-28; the PDF's example is `1.0`) |
 | Bridge model / firmware | USR-W610 / _not recorded_ |
 | Bridge settings | STA mode, transparent, TCP server, RS232 9600 8N1, no flow control, registration/heartbeat packets off, TCP password off |
-| Cable / adapter used | Worked as connected; exact type _not recorded_ |
+| Cable / adapter used | DB9 **male-to-female** cable, per the owner. Its internal wiring was not measured; it worked, so TX and RX are crossed correctly between the two devices |
 | HA version / install type | 2026.11.2 (from mDNS, 2026-11-25) / Container on Synology |
 
 ## Checklist
@@ -25,7 +25,7 @@ Real-device claims require an entry here. Simulator results are listed separatel
 | H7 | Wake-up time from standby until the power reply | probe timing | Power-on command: reply after **3.0 s**, sent together with source and mute (`#02,01,1` `#04,01,00` `#02,03,0`). Standby command: reply after **1.2 s**. A read-only run started a few seconds after the wake reply got normal answers for power, mute and source (run E). |
 | H8 | Unsolicited pushes from the remote and front panel; latency (target < 2 s in HA) | probe `--listen` | **Pushes work** for mute, source and power from the IR remote (runs B, C). A remote power-on pushes power, source and mute together. Front panel and end-to-end latency in HA: not yet measured. |
 | H9 | A1 Balanced reported as `20` and distinct from A1 `00` | probe | pending (A1 Balanced not selected yet) |
-| H10 | Source codes on a Mk II, if applicable | probe | pending (model not confirmed). Codes `00` A1, `01` A2, `04` D1, `14` Bluetooth matched the owner's button presses in order (run B). |
+| H10 | Source codes on a Mk II, if applicable | probe | **Not applicable**: this unit is the original CXA81. Codes `00` A1, `01` A2, `04` D1, `14` Bluetooth matched the owner's button presses in order (run B). |
 | H11 | Wi-Fi interruption → unavailable → automatic recovery | HA on Synology: entity state history | pending |
 | H12 | Bridge power cycle and HA restart recovery | HA on Synology | pending |
 | H13 | Behaviour with a second TCP client connected | probe in two terminals | pending |

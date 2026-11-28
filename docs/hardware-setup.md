@@ -1,6 +1,6 @@
 # Hardware setup: USR-W610 + CXA81
 
-> **Status: sections 2–4 performed once (2026-11-28) on a CXA81 with a USR-W610; it worked.** Results are in [hardware-validation.md](hardware-validation.md). The cable section is still unverified by measurement. Steps marked *verify* depend on information that neither Cambridge nor PUSR publishes in the documents we reviewed.
+> **Status: sections 2–4 performed once (2026-11-28) on a CXA81 with a USR-W610; it worked.** Results are in [hardware-validation.md](hardware-validation.md). A DB9 male-to-female cable worked; its wiring was not measured, so the cable section is still unverified by measurement. Steps marked *verify* depend on information that neither Cambridge nor PUSR publishes in the documents we reviewed.
 
 ## 1. Verify the cable before connecting anything
 

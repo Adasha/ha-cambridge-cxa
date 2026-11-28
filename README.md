@@ -18,7 +18,7 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 |---|---|
 | Home Assistant | Minimum **2026.11.0**, the release line the maintainer runs (2026.11.2). Automated tests still run against 2026.10.4, because no 2026.11 test harness has been released yet. Not yet tested in a running HA. |
 | Install types | Any that allow custom integrations (Container, OS, Supervised, Core). No extra add-on or container needed. |
-| Amplifiers | **CXA81: protocol verified on one unit** (firmware `04000G01A61E`, protocol 1.1) with the probe; not yet in Home Assistant. CXA61: selectable in setup, untested. Mk II: unknown. |
+| Amplifiers | **CXA81 (original): protocol verified on one unit** (firmware `04000G01A61E`, protocol 1.1) with the probe; not yet in Home Assistant. CXA61: selectable in setup, untested. Mk II: unknown. |
 | Bridges | **PUSR USR-W610: works** (TCP server, transparent, 9600 8N1; see [hardware setup](docs/hardware-setup.md)). Any transparent TCP-server-to-RS232 bridge at 9600 8N1 should work in principle. |
 
 **Not supported, by design:** volume. Cambridge's serial protocol defines no volume commands, so this integration shows no volume slider and no fake volume state. Playback controls are not supported either.

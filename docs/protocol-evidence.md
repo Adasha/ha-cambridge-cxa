@@ -53,7 +53,7 @@ Items 1, 2 and 4 are now **observed** on a CXA81 (see below). Item 3 is still in
 
 ## Observed on hardware (2026-11-28)
 
-One CXA81 (original or Mk II not yet confirmed) behind a USR-W610. Details: [hardware-validation.md](hardware-validation.md), items H1–H10.
+One original (Mk I) CXA81 behind a USR-W610. Details: [hardware-validation.md](hardware-validation.md), items H1–H10.
 
 | Topic | Observation | Code impact |
 |---|---|---|
