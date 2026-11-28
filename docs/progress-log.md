@@ -1,5 +1,10 @@
 # Progress log
 
+## 2026-11-28: reliability; milestone 4 done
+- Bridge power cycle (H12): unplugged 14:08:32; all entities unavailable at 14:10:02 (90 s); bridge back 14:10:58; entities recovered at 14:11:10 (12 s) with the correct state. Nothing replayed. HA restarts earlier the same day also recovered by themselves.
+- Wi-Fi drop (H11): owner decision to treat it as covered by H12 and the mock's half-open-link tests; the one untested difference (the bridge may keep the old connection open) is noted in the checklist.
+- Milestone 4 marked done. Next: milestone 5 (brand icon, version, beta tag). Docs only; 180 tests unchanged.
+
 ## 2026-11-28: second TCP client (H13) settled by simulation
 - The owner will only ever run Home Assistant on the bridge, so H13 is recorded as "single client by design", not tested on hardware.
 - 3 new client tests (180 total) with a second TCP client on the mock, which forwards every reply to every client: foreign queries and writes keep the state correct, and a foreign reply during our setter raises `CXANotConfirmedError` (never a false success). No code changed.
