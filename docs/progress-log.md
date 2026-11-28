@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-11-28: source and mute controls checked on the real amplifier
+- Installed `main` after PR #9 on the owner's HA (fresh backup first, files overwritten in place via DSM, HA restarted). The device page showed Mute (on) and Source (A2), matching the amplifier.
+- From HA: mute off and on, source D1 and back to A2. All confirmed by the amplifier, no errors, each logged in the activity log. H15 passes except that latency was not measured. Amplifier left as found.
+- H9: from HA, A1 Balanced and then A1 were each confirmed, so the amplifier reports `20` and `00` separately. Amplifier returned to A2.
+- Docs only in this change; no code or tests changed (177 tests).
+
 ## 2026-11-28: first run in the real Home Assistant; source and mute entities
 - Installed on the owner's HA 2026.11.2 (Container on Synology) after a fresh backup, by copying the folder through DSM File Station. Setup passed: the container reaches the bridge (H16), and the device shows firmware `04000G01A61E` (H14). Remote power changes appeared in HA; after remote source and mute changes the entity reported `source: A2`, `is_volume_muted: true` (H15, partly).
 - Found: HA's media player dialog shows no mute button without volume, doesn't show the current source, and the activity log records only on/off. Added a source `select` and a mute `switch` on the same device (`entity.py` holds the shared base). The media player keeps its unique ID, so existing installs keep their entity.

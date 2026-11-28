@@ -1,6 +1,6 @@
 # Cambridge Audio CXA (Local Serial Bridge) for Home Assistant
 
-> **Status: pre-alpha.** Checked against a real CXA81 through a USR-W610 (2026-11-28): with the probe tool, status, push updates, and power, mute and source control all work; in Home Assistant (2026.11.2 on a Synology), setup works and the state follows the remote. The source and mute controls added afterwards are tested against the simulator only so far.
+> **Status: pre-alpha.** Checked against a real CXA81 through a USR-W610 (2026-11-28): with the probe tool, status, push updates, and power, mute and source control all work; in Home Assistant (2026.11.2 on a Synology), setup works, the state follows the remote, and mute and source commands from HA are confirmed by the amplifier. Reliability tests (Wi-Fi drop, bridge power cycle) are still to do.
 
 This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectable but untested) over its RS232 port. The connection goes through a transparent Wi-Fi/Ethernet-to-serial bridge such as the PUSR USR-W610. Everything is local: no cloud, no phone app and no extra container.
 
@@ -10,7 +10,7 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 | 1. Protocol encoder/parser | Done (tested against the simulator) |
 | 2. Async client, simulator, hardware probe | Done (tested against the simulator) |
 | 3. Home Assistant setup screen and entity | Done (tested against the simulator) |
-| 4. Validation on a real CXA81 + USR-W610 | In progress: probe tests pass; setup in Home Assistant works; commands from HA and reliability tests pending ([checklist](docs/hardware-validation.md)) |
+| 4. Validation on a real CXA81 + USR-W610 | In progress: probe tests and Home Assistant setup and control pass; reliability tests pending ([checklist](docs/hardware-validation.md)) |
 | 5. HACS release (beta, then stable) | After real-hardware validation |
 
 ## Compatibility
