@@ -1,6 +1,6 @@
 # Cambridge Audio CXA (Local Serial Bridge) for Home Assistant
 
-> **Status: pre-alpha.** The protocol layer has been checked against a real CXA81 through a USR-W610 with the probe tool (2026-11-28): status, push updates, and power, mute and source control all work. **The integration itself has not yet run in Home Assistant against real hardware.**
+> **Status: pre-alpha.** Checked against a real CXA81 through a USR-W610 (2026-11-28): with the probe tool, status, push updates, and power, mute and source control all work; in Home Assistant (2026.11.2 on a Synology), setup works and the state follows the remote. The source and mute controls added afterwards are tested against the simulator only so far.
 
 This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectable but untested) over its RS232 port. The connection goes through a transparent Wi-Fi/Ethernet-to-serial bridge such as the PUSR USR-W610. Everything is local: no cloud, no phone app and no extra container.
 
@@ -10,7 +10,7 @@ This custom integration controls a Cambridge Audio **CXA81** (CXA61 is selectabl
 | 1. Protocol encoder/parser | Done (tested against the simulator) |
 | 2. Async client, simulator, hardware probe | Done (tested against the simulator) |
 | 3. Home Assistant setup screen and entity | Done (tested against the simulator) |
-| 4. Validation on a real CXA81 + USR-W610 | In progress: probe tests pass; Home Assistant tests pending ([checklist](docs/hardware-validation.md)) |
+| 4. Validation on a real CXA81 + USR-W610 | In progress: probe tests pass; setup in Home Assistant works; commands from HA and reliability tests pending ([checklist](docs/hardware-validation.md)) |
 | 5. HACS release (beta, then stable) | After real-hardware validation |
 
 ## Compatibility
@@ -34,9 +34,12 @@ HACS installation will follow the first hardware-tested beta.
 To uninstall: delete the integration entry, remove the folder, and restart.
 
 ### What you get
-One media player entity per amplifier:
-- **State:** on, off (standby), or unavailable when the bridge or amplifier can't be reached.
-- **Controls:** power on/off, mute, and source (A1–A4, D1–D3, Bluetooth, USB Audio, A1 Balanced).
+One device per amplifier, with three entities:
+- **Media player:** on, off (standby), or unavailable when the bridge or amplifier can't be reached. Power on/off, mute and source.
+- **Source** (select): shows and changes the input (A1–A4, D1–D3, Bluetooth, USB Audio, A1 Balanced).
+- **Mute** (switch): on means muted.
+
+Source and mute have their own entities because Home Assistant's media player dialog doesn't show the current source, shows no mute button without a volume control, and its activity log records only on/off. In standby the amplifier doesn't report source or mute, so both show *unknown* until it wakes.
 - **Updates** are pushed by the amplifier when you use the remote or front panel.
 - If the bridge's IP changes, use **Reconfigure** on the integration; the device and entity stay the same.
 - **Diagnostics** can be downloaded from the device page; the bridge address is redacted.
@@ -48,9 +51,11 @@ One media player entity per amplifier:
 | `custom_components/cambridge_cxa_home/client.py` | Async TCP client with reconnect and state (no HA dependency) |
 | `custom_components/cambridge_cxa_home/__init__.py` | Config entry setup, retry and unload |
 | `custom_components/cambridge_cxa_home/config_flow.py` | Setup and reconfigure screens (read-only connection test) |
+| `custom_components/cambridge_cxa_home/entity.py` | Shared base: device, availability, push updates, error messages |
 | `custom_components/cambridge_cxa_home/media_player.py` | The amplifier entity |
+| `custom_components/cambridge_cxa_home/select.py`, `switch.py` | Source select and mute switch |
 | `custom_components/cambridge_cxa_home/diagnostics.py` | Diagnostics download (address redacted) |
-| `tests/` | 168 tests: protocol, client, tools, and HA-level tests against the simulator |
+| `tests/` | 177 tests: protocol, client, tools, and HA-level tests against the simulator |
 | `tools/mock_amplifier.py` | Simulated amplifier for development and tests |
 | `tools/probe.py` | Read-only hardware probe (Python 3.11+, stdlib only) |
 | `docs/` | [Plan](docs/PLAN.md), [architecture](docs/architecture.md), [protocol evidence](docs/protocol-evidence.md), [hardware setup](docs/hardware-setup.md), [validation](docs/hardware-validation.md), [progress log](docs/progress-log.md) |

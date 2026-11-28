@@ -29,9 +29,9 @@ Real-device claims require an entry here. Simulator results are listed separatel
 | H11 | Wi-Fi interruption → unavailable → automatic recovery | HA on Synology: entity state history | pending |
 | H12 | Bridge power cycle and HA restart recovery | HA on Synology | pending |
 | H13 | Behaviour with a second TCP client connected | probe in two terminals | pending |
-| H14 | Setup from the HA UI on the real install: read-only test passes, no state change on the amplifier | HA on Synology + probe transcript | pending |
-| H15 | Power, mute and source commands from HA are confirmed; front-panel changes appear in HA (latency) | HA on Synology | pending |
-| H16 | The HA container can reach the bridge (Docker networking on Synology) | HA setup succeeds | pending |
+| H14 | Setup from the HA UI on the real install: read-only test passes, no state change on the amplifier | HA on Synology + probe transcript | **Pass** (2026-11-28, HA 2026.11.2 Container on Synology). Setup succeeded; the device shows firmware `04000G01A61E`. No probe transcript was taken during setup, so "no state change" rests on the code and tests. |
+| H15 | Power, mute and source commands from HA are confirmed; front-panel changes appear in HA (latency) | HA on Synology | **Partly.** Remote power on/off appeared in the HA activity log, and after the owner changed source and mute on the remote the entity reported `source: A2`, `is_volume_muted: true`. Commands from HA and latency not yet measured. **Usability gap found:** HA's media player dialog shows no mute button without a volume control, does not show the current source, and the activity log records only on/off. Addressed by the source select and mute switch (2026-11-28 branch `feat/source-select-mute-switch`), not yet tested on hardware. |
+| H16 | The HA container can reach the bridge (Docker networking on Synology) | HA setup succeeds | **Pass** (2026-11-28). |
 
 ## Probe sessions (2026-11-28)
 All runs used `tools/probe.py` from a Mac on the same LAN. The bridge address is left out on purpose. JSONL transcripts are kept locally and are git-ignored.
@@ -47,19 +47,19 @@ All runs used `tools/probe.py` from a Mac on the same LAN. The bridge address is
 Writes used unpadded groups (the probe default). Padded writes were not tried.
 
 ## Simulator and validator results (not hardware evidence)
-Latest: 2026-11-28, branch `fix/probe-listen-mock-standby`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **168 passed**, stable across 4 consecutive runs.
+Latest: 2026-11-28, branch `feat/source-select-mute-switch`. Command: `uv run pytest -q`. Environment: Python 3.14.10, HA 2026.10.4 test harness, macOS and GitHub Actions (ubuntu). Result: **177 passed**, stable across 3 consecutive runs.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | `test_protocol.py` | 83 | Byte-exact documented examples, malformed input, stream framing |
 | `test_client.py` | 47 | Client against the mock over loopback TCP |
 | `test_tools.py` | 8 | Probe is read-only by default, fixed listen window; mock error replies and observed standby mode |
-| `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_diagnostics.py` | 30 | The integration inside HA's test harness, against the mock |
+| `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_select_switch.py`, `test_diagnostics.py` | 39 | The integration inside HA's test harness, against the mock |
 
 Official validators (GitHub Actions): **hassfest passes**. **HACS action: 9 of 10 checks pass**; the only failure is the missing `brand/icon.png` (Milestone 5).
 
-Not yet done: a run in a real, running HA instance with its UI (planned before the hardware beta).
+A real, running HA instance with its UI: done on the owner's Synology on 2026-11-28 (H14–H16 above), with the media player only.
 
 The mock simulates both group-format policies, four standby behaviours (one of them, `observed_cxa81`, copied from the real unit), delayed and slow-wake replies, 1-byte fragmentation, CRLF, coalesced and noisy frames, duplicate setter notifications, a silent amplifier behind a live TCP socket, abrupt disconnects, a bridge restart and a half-open link.
 
-**Mock standby mode from hardware:** `observed_cxa81` reproduces runs C and E: power and version queries answered, mute and source commands rejected with `00,04`, and waking (by command or remote) sends power, source and mute together. It is used in `test_client.py` and `test_tools.py`; the mock's default is still `queries_ok`, so the older tests keep their meaning.
+**Mock standby mode from hardware:** `observed_cxa81` reproduces runs C and E: power and version queries answered, mute and source commands rejected with `00,04`, and waking (by command or remote) sends power, source and mute together. It is used in `test_client.py`, `test_tools.py` and `test_select_switch.py`; the mock's default is still `queries_ok`, so the older tests keep their meaning.

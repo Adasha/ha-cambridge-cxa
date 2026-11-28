@@ -1,5 +1,12 @@
 # Progress log
 
+## 2026-11-28: first run in the real Home Assistant; source and mute entities
+- Installed on the owner's HA 2026.11.2 (Container on Synology) after a fresh backup, by copying the folder through DSM File Station. Setup passed: the container reaches the bridge (H16), and the device shows firmware `04000G01A61E` (H14). Remote power changes appeared in HA; after remote source and mute changes the entity reported `source: A2`, `is_volume_muted: true` (H15, partly).
+- Found: HA's media player dialog shows no mute button without volume, doesn't show the current source, and the activity log records only on/off. Added a source `select` and a mute `switch` on the same device (`entity.py` holds the shared base). The media player keeps its unique ID, so existing installs keep their entity.
+- Fixed: the port field pre-filled `1` (the selector minimum); it now suggests 8899 (common on USR bridges, not assumed).
+- Still open: the manifest version is `0.0.0` (to set at the first release tag).
+- 9 new tests (177 total), stable across 3 runs. hassfest runs in CI only (its image has no arm64 build).
+
 ## 2026-11-28: probe listen fix and a hardware-based mock mode
 - `tools/probe.py`: `--listen N` is now a fixed N-second window. Before, each received frame restarted it (on hardware it ran about 2 minutes instead of 30 s). New test; the old probe hangs on it.
 - `tools/mock_amplifier.py`: new standby mode `observed_cxa81`, copied from the real unit (hardware-validation.md runs C and E). Not the default, so existing tests are unchanged.

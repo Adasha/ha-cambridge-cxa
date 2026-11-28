@@ -35,6 +35,8 @@ from .protocol import Model
 
 _LOGGER = logging.getLogger(__name__)
 
+SUGGESTED_PORT = 8899  # common on USR bridges; not a documented default
+
 _PORT_SELECTOR = NumberSelector(
     NumberSelectorConfig(min=1, max=65535, step=1, mode=NumberSelectorMode.BOX)
 )
@@ -52,7 +54,13 @@ def _connection_schema(defaults: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, vol.UNDEFINED)): TextSelector(),
-            vol.Required(CONF_PORT, default=defaults.get(CONF_PORT, vol.UNDEFINED)): _PORT_SELECTOR,
+            # Without a default the UI pre-fills the selector minimum (1). Suggest
+            # a common bridge port instead; it is only a suggestion, not assumed.
+            vol.Required(
+                CONF_PORT,
+                default=defaults.get(CONF_PORT, vol.UNDEFINED),
+                description={"suggested_value": defaults.get(CONF_PORT, SUGGESTED_PORT)},
+            ): _PORT_SELECTOR,
         }
     )
 

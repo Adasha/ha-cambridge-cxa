@@ -11,13 +11,13 @@ from .client import CXAClient, CXAConnectError, CXAError, CXARejectedError, CXAT
 from .const import CONF_MODEL, DOMAIN
 from .protocol import Model
 
-PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER]
+PLATFORMS: list[Platform] = [Platform.MEDIA_PLAYER, Platform.SELECT, Platform.SWITCH]
 
 type CXAConfigEntry = ConfigEntry[CXAClient]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CXAConfigEntry) -> bool:
-    """Connect to the amplifier and set up its entity.
+    """Connect to the amplifier and set up its entities.
 
     The first connection only reads state. If it fails, Home Assistant retries
     setup later; nothing is left running in between.
@@ -47,7 +47,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CXAConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CXAConfigEntry) -> bool:
-    """Unload the entity and close the connection."""
+    """Unload the entities and close the connection."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.stop()
