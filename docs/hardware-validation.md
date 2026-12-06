@@ -59,7 +59,7 @@ HA 2026.11.2, Container on Synology; bridge address left out on purpose.
 | Bridge power cycle (H12) | Unavailable 90 s after unplugging; recovered 12 s after the bridge rejoined the network; state correct, nothing replayed. |
 
 ## Serial port sessions (2026-12-06)
-A second, contributor-owned CXA81 on a Home Assistant Connect AUX-2, with a version of the integration adapted for the serial port transport (functionally the same as this branch: the same protocol and client code over `SerialEndpoint`). Evidence: the integration's diagnostics and Home Assistant's state history, read from the running instance.
+A second, contributor-owned CXA81 on a Home Assistant Connect AUX-2. It was first run with a version adapted for the serial port transport (the same protocol and client code over `SerialEndpoint`), then with this branch itself (last row). Evidence: the integration's diagnostics and Home Assistant's state history, read from the running instance.
 
 | Item | Value |
 |---|---|
@@ -76,6 +76,7 @@ A second, contributor-owned CXA81 on a Home Assistant Connect AUX-2, with a vers
 | State changes, 2026-12-06 11:15–11:18 | Mute on then off, standby then on, source D1 then A1, all reflected in HA. Whether each change came from HA or from the remote was not recorded. |
 | Link health after about 30 minutes | Connected, 0 reconnects, 0 malformed and 0 unknown frames, no last error. |
 | Owner's summary | "it works well". |
+| This branch on the hardware (12:30–12:40) | The branch was installed through the Marketplace (custom repository, branch `feat/serial-port-transport`). The adapted version was disabled so it would not compete for the port, and HA was restarted. **Setup:** chose **Serial port**, then picked AUX-2 RS-232 Port 1 from the selector; the entry loaded. **Diagnostics:** transport `serial`, port redacted, firmware `03000G01A61E`, protocol 1.1, 0 reconnects, 0 malformed frames. **Commands from HA, each confirmed by the amplifier:** mute on, then off; source D1 via the media player, then A1 via the select; standby, then on. The amplifier was left as found (on, A1, unmuted). |
 
 Not tested on hardware: a local USB-to-RS232 adapter, reconfiguring an existing bridge entry to a serial port, and AUX-2 restarts.
 

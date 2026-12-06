@@ -6,7 +6,7 @@
 - Manifest: `dependencies: ["usb"]`, which provides serialx and resolves ESPHome serial proxy ports. Dev group: `serialx==1.11.0` and `aiousbwatcher==1.1.2`, the versions HA 2026.10.4's `usb` pins.
 - Diagnostics also redact the serial port, including host and port parts of network serial URLs that serialx quotes in errors.
 - 9 new tests (189 total). Also checked by hand in a real HA 2026.11.3 against a simulated amplifier on a pty: menu, serial form, setup, power, source, mute, a pushed standby, unload.
-- Hardware: works on a second CXA81 (firmware `03000G01A61E`) through a Connect AUX-2, after flipping the port's TX/RX swap switch from its factory position; see hardware-validation.md.
+- Hardware: works on a second CXA81 (firmware `03000G01A61E`) through a Connect AUX-2, after flipping the port's TX/RX swap switch from its factory position; see hardware-validation.md. The branch itself was then installed through the Marketplace and passed setup, diagnostics, and mute, source and power commands from HA on the real amplifier.
 
 ## 2026-11-28: stable 0.1.0 (owner's decision)
 - At the owner's request, version `0.1.0` follows the beta the same day; the recommendation to wait about a week for real use was declined. Manifest set to `0.1.0`; README status and install steps (no pre-release step needed) and PLAN updated. Milestone 5 done.
