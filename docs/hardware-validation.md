@@ -77,8 +77,10 @@ A second, contributor-owned CXA81 on a Home Assistant Connect AUX-2. It was firs
 | Link health after about 30 minutes | Connected, 0 reconnects, 0 malformed and 0 unknown frames, no last error. |
 | Owner's summary | "it works well". |
 | This branch on the hardware (12:30–12:40) | The branch was installed through the Marketplace (custom repository, branch `feat/serial-port-transport`). The adapted version was disabled so it would not compete for the port, and HA was restarted. **Setup:** chose **Serial port**, then picked AUX-2 RS-232 Port 1 from the selector; the entry loaded. **Diagnostics:** transport `serial`, port redacted, firmware `03000G01A61E`, protocol 1.1, 0 reconnects, 0 malformed frames. **Commands from HA, each confirmed by the amplifier:** mute on, then off; source D1 via the media player, then A1 via the select; standby, then on. The amplifier was left as found (on, A1, unmuted). |
+| Review fixes on the hardware (b2af9fb, 2027-01-01 13:14–13:17, HA 2026.12.4) | Installed through the Marketplace, HA restarted; the entry loaded with 0 reconnects. Mute on, then off; source D1 via the media player, then A1 via the select; standby, then on: each confirmed by the amplifier. |
+| AUX-2 restart (b2af9fb, same session) | Restarted with its ESPHome restart button. The link was lost at 13:16:41.4; two reconnect attempts failed while ESPHome was disconnected ("Not connected to …", which serialx raises as `SerialException`); reconnected at 13:16:47.9 (6.5 s) with the correct state (on, A1, unmuted). Nothing was replayed. Diagnostics: 1 reconnect, 0 malformed frames, no last error. The log showed the port without its query string. The previous version was not given the same test on hardware. |
 
-Not tested on hardware: a local USB-to-RS232 adapter, reconfiguring an existing bridge entry to a serial port, and AUX-2 restarts.
+Not tested on hardware: a local USB-to-RS232 adapter, and reconfiguring an existing bridge entry to a serial port.
 
 ## Simulator and validator results (not hardware evidence)
 Latest: 2027-01-01, branch `feat/serial-port-transport`. Command: `uv run pytest -q`. Environment: Python 3.14.6, HA 2026.10.4 test harness, Linux. Result: **203 passed**.

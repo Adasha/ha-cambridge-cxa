@@ -2,8 +2,9 @@
 
 ## 2027-01-01: PR #16 review: no serial URL secrets in logs
 - `SerialEndpoint`'s `str()` and `repr()` no longer contain the URL's credentials, query string or fragment. Connection errors and `last_error` are scrubbed too, because serialx can quote the whole URL; a cause that quotes a secret is dropped so tracebacks don't show it. Diagnostics redact `endpoint.url`.
-- Fix: serialx's `SerialException` is not an `OSError`, so it was not treated as a failed connection. One during a reconnect ended the supervisor and the amplifier stayed unavailable until a reload; in setup it showed as an unknown error. ESPHome serial proxies raise it while the device is offline. Found in review and reproduced with the mock, not on hardware.
-- 14 new tests (203 total). No protocol change; not yet run on hardware.
+- Fix: serialx's `SerialException` is not an `OSError`, so it was not treated as a failed connection. One during a reconnect ended the supervisor and the amplifier stayed unavailable until a reload; in setup it showed as an unknown error. ESPHome serial proxies raise it while the device is offline. Found in review and reproduced with the mock.
+- 14 new tests (203 total). No protocol change.
+- Hardware: on the second CXA81, mute, source and power work, and after an AUX-2 restart the amplifier came back in 6.5 s, after two failed attempts of the kind this fixes. See hardware-validation.md.
 
 ## 2026-12-06: serial port transport (contributed)
 - New `Endpoint` abstraction in `client.py`: `TcpEndpoint` (the existing bridge path, unchanged behaviour) and `SerialEndpoint` (serialx, 9600 8N1). `protocol.py` is untouched and `client.py` still imports nothing from Home Assistant.
