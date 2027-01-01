@@ -59,3 +59,21 @@ async def test_diagnostics_redacts_serial_port(hass: HomeAssistant, amp: MockAmp
     assert diag["transport"] == "serial"
     assert diag["entry"]["device"] == "**REDACTED**"
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_diagnostics_redacts_serial_url_key(hass: HomeAssistant, amp: MockAmplifier) -> None:
+    key = "c2VjcmV0LW5vaXNlLWtleQ"
+    url = f"socket://{HOST}:{amp.port}/?key={key}"  # type: ignore[attr-defined]
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="serial", data={"device": url, "model": "CXA81"}
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    client = entry.runtime_data
+    client.last_error = f"raw library text quoting {url}"
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["connection"]["last_error"] == "raw library text quoting **REDACTED**"
+    assert key not in json.dumps(diag)
+    await hass.config_entries.async_unload(entry.entry_id)

@@ -81,14 +81,14 @@ A second, contributor-owned CXA81 on a Home Assistant Connect AUX-2. It was firs
 Not tested on hardware: a local USB-to-RS232 adapter, reconfiguring an existing bridge entry to a serial port, and AUX-2 restarts.
 
 ## Simulator and validator results (not hardware evidence)
-Latest: 2026-12-06, branch `feat/serial-port-transport`. Command: `uv run pytest -q`. Environment: Python 3.14.6, HA 2026.10.4 test harness, Linux. Result: **189 passed**.
+Latest: 2027-01-01, branch `feat/serial-port-transport`. Command: `uv run pytest -q`. Environment: Python 3.14.6, HA 2026.10.4 test harness, Linux. Result: **203 passed**.
 
 | Suite | Tests | Covers |
 |---|---|---|
 | `test_protocol.py` | 83 | Byte-exact documented examples, malformed input, stream framing |
-| `test_client.py` | 53 | Client against the mock over loopback TCP, including a second TCP client; the serial endpoint through serialx `socket://` and on a pty |
+| `test_client.py` | 64 | Client against the mock over loopback TCP, including a second TCP client; the serial endpoint through serialx `socket://` and on a pty; no URL secret in logs or errors |
 | `test_tools.py` | 8 | Probe is read-only by default, fixed listen window; mock error replies and observed standby mode |
-| `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_select_switch.py`, `test_diagnostics.py` | 45 | The integration inside HA's test harness, against the mock, for both transports |
+| `test_config_flow.py`, `test_init.py`, `test_media_player.py`, `test_select_switch.py`, `test_diagnostics.py` | 48 | The integration inside HA's test harness, against the mock, for both transports |
 
 Official validators (GitHub Actions): **hassfest passes**. **HACS action: all 10 checks pass** (first on PR #13, 2026-11-28, after the brand icon was added). It now runs on every PR.
 

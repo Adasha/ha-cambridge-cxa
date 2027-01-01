@@ -28,8 +28,9 @@ import logging
 import random
 import socket
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Protocol
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import serialx
 
@@ -117,14 +118,27 @@ class CXANotConfirmedError(CXAError):
 # AP36646/2, page 1: 9600 baud, 8 data bits, no parity, 1 stop bit.
 SERIAL_BAUDRATE = 9600
 
+# serialx URL options that hold a secret (used by its esphome:// transport).
+SECRET_URL_OPTIONS = frozenset({"key", "noise_psk", "password"})
+
 Streams = tuple[asyncio.StreamReader, asyncio.StreamWriter]
 
 
 class Endpoint(Protocol):
-    """Where the amplifier's RS-232 port is reached."""
+    """Where the amplifier's RS-232 port is reached.
+
+    ``str(endpoint)`` ends up in logs, so it must never contain a secret.
+    """
 
     async def open(self) -> Streams:
-        """Open the link. Raise OSError, TimeoutError or ValueError on failure."""
+        """Open the link.
+
+        Raise OSError, TimeoutError, ValueError or SerialException on failure.
+        """
+        ...
+
+    def scrub(self, text: str) -> str:
+        """Remove this endpoint's secrets from text, such as a library's error."""
         ...
 
 
@@ -144,6 +158,10 @@ class TcpEndpoint:
     def __str__(self) -> str:
         return f"{self.host}:{self.port}"
 
+    def scrub(self, text: str) -> str:
+        """Return text unchanged: a bridge address holds no secret."""
+        return text
+
 
 @dataclass(frozen=True, slots=True)
 class SerialEndpoint:
@@ -151,17 +169,48 @@ class SerialEndpoint:
 
     Home Assistant's serial port selector returns such URLs, including ESPHome
     serial proxy ports (e.g. on a Connect AUX-2), so the client needs no
-    knowledge of the port type.
+    knowledge of the port type. A URL can carry secrets (e.g. an ESPHome noise
+    key), so only ``url`` itself holds the full value; str() and repr() don't.
     """
 
-    url: str
+    url: str = field(repr=False)
 
     async def open(self) -> Streams:
         """Open the serial port."""
         return await serialx.open_serial_connection(self.url, baudrate=SERIAL_BAUDRATE)
 
     def __str__(self) -> str:
-        return self.url
+        """Return the port without credentials, query string or fragment."""
+        if "://" not in self.url:
+            return self.url  # a plain device path
+        try:
+            parts = urlsplit(self.url)
+        except ValueError:
+            return "serial port (invalid URL)"
+        return f"{parts.scheme}://{parts.netloc.rpartition('@')[2]}{parts.path}"
+
+    def scrub(self, text: str) -> str:
+        """Shorten the URL and remove its secrets wherever text quotes them."""
+        text = text.replace(self.url, str(self))
+        for secret in sorted(self._secrets(), key=len, reverse=True):
+            text = text.replace(secret, "**REDACTED**")
+        return text
+
+    def _secrets(self) -> set[str]:
+        """Secret parts of the URL, both as written and decoded."""
+        if "://" not in self.url:
+            return set()
+        try:
+            parts = urlsplit(self.url)
+        except ValueError:
+            return set()
+        userinfo = parts.netloc.rpartition("@")[0]
+        found = {userinfo, parts.password or ""}
+        for option in parts.query.split("&"):
+            name, _, value = option.partition("=")
+            if name in SECRET_URL_OPTIONS:
+                found |= {value, *parse_qs(option).get(name, [])}
+        return {s for secret in found for s in (secret, unquote(secret)) if s}
 
 
 # --- Connection -----------------------------------------------------------------
@@ -218,8 +267,15 @@ class CXAConnection:
         try:
             async with asyncio.timeout(timeout):
                 reader, writer = await endpoint.open()
-        except (OSError, TimeoutError, ValueError) as err:
-            raise CXAConnectError(f"cannot connect to {endpoint}: {err}") from err
+        except (OSError, TimeoutError, ValueError, serialx.SerialException) as err:
+            # SerialException is not an OSError; ESPHome serial proxies raise it
+            # when the device is offline, which must count as a failed attempt.
+            text = str(err)
+            safe = endpoint.scrub(text)
+            # A traceback prints the cause too, so drop a cause that holds a secret.
+            raise CXAConnectError(f"cannot connect to {endpoint}: {safe}") from (
+                err if safe == text else None
+            )
         return cls(reader, writer, on_event=on_event, on_lost=on_lost, group_format=group_format)
 
     @property
@@ -619,7 +675,7 @@ class CXAClient:
     def _handle_lost(self, error: Exception | None) -> None:
         if self._stopping:
             return
-        self.last_error = str(error) if error else "connection lost"
+        self.last_error = self.endpoint.scrub(str(error)) if error else "connection lost"
         _LOGGER.warning("Lost connection to %s: %s", self.endpoint, self.last_error)
         self._set_state(available=False)
         self._lost.set()

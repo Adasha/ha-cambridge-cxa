@@ -20,10 +20,11 @@ TO_REDACT = {CONF_HOST, CONF_PORT, CONF_DEVICE}
 
 def _secrets(endpoint: Endpoint) -> list[str]:
     """Strings that identify the connection, longest first, as errors may quote them."""
-    found = [str(endpoint)]
+    found = [str(endpoint)]  # the safe form that our own messages use
     if isinstance(endpoint, TcpEndpoint):
         found += [endpoint.host, str(endpoint.port)]
     elif isinstance(endpoint, SerialEndpoint):
+        found.append(endpoint.url)
         # Network-backed serial URLs (socket://, rfc2217://, esphome://) may be
         # quoted by serialx as a (host, port) tuple, so redact the parts too.
         parts = urlsplit(endpoint.url)

@@ -7,12 +7,15 @@ the real CXA81 behaves the same way. See docs/hardware-validation.md.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import socket
 import sys
+import traceback
 from collections.abc import AsyncIterator
 
 import pytest
+import serialx
 
 from custom_components.cambridge_cxa_home import protocol as p
 from custom_components.cambridge_cxa_home.client import (
@@ -638,6 +641,90 @@ async def test_serial_endpoint_over_serialx_socket(amp: MockAmplifier) -> None:
 async def test_serial_endpoint_unopenable_port_is_connect_error() -> None:
     with pytest.raises(CXAConnectError):
         await fetch_device_info(SerialEndpoint("/dev/does-not-exist-cxa"), connect_timeout=0.5)
+
+
+@pytest.mark.parametrize(
+    ("url", "safe"),
+    [
+        ("/dev/serial/by-id/usb-FTDI_1", "/dev/serial/by-id/usb-FTDI_1"),
+        ("COM3", "COM3"),
+        ("esphome://10.0.0.5:6053/?port_name=Port+1&key=c2Vj%3D", "esphome://10.0.0.5:6053/"),
+        ("esphome-hass://esphome/01ABC?port_name=Port+1", "esphome-hass://esphome/01ABC"),
+        ("socket://user:hunter2@10.0.0.5:8899", "socket://10.0.0.5:8899"),
+        ("esphome://10.0.0.5/#c2Vj", "esphome://10.0.0.5/"),
+        ("esphome://[broken?key=c2Vj", "serial port (invalid URL)"),
+    ],
+)
+def test_serial_endpoint_text_has_no_secrets(url: str, safe: str) -> None:
+    endpoint = SerialEndpoint(url)
+    assert str(endpoint) == safe
+    assert endpoint.scrub(f"cannot open {url!r}") == f"cannot open {safe!r}"
+    assert url not in repr(endpoint)
+
+
+def test_serial_endpoint_scrubs_a_secret_quoted_on_its_own() -> None:
+    endpoint = SerialEndpoint("esphome://u:p%40ss@10.0.0.5/?key=c2Vj%2Bcm%3D&password=hunter2")
+    for secret in ("c2Vj%2Bcm%3D", "c2Vj+cm=", "hunter2", "p%40ss", "p@ss"):
+        assert endpoint.scrub(f"bad value {secret}!") == "bad value **REDACTED**!"
+
+
+async def test_connect_error_drops_a_cause_that_quotes_the_secret() -> None:
+    # Without a port, serialx rejects the URL and quotes it in full.
+    endpoint = SerialEndpoint(f"socket://{HOST}/?key=c2VjcmV0")
+    with pytest.raises(CXAConnectError) as caught:
+        await fetch_device_info(endpoint)
+    assert "Invalid socket URI" in str(caught.value)
+    assert "c2VjcmV0" not in "".join(traceback.format_exception(caught.value))
+
+
+async def test_url_key_never_reaches_the_logs(
+    amp: MockAmplifier, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    key = "c2VjcmV0LW5vaXNlLWtleQ"
+    url = f"socket://{HOST}:{amp.port}/?key={key}"  # type: ignore[attr-defined]
+    client = CXAClient(SerialEndpoint(url), **FAST)  # type: ignore[arg-type]
+    await client.start()
+    try:
+        await amp.stop()
+        await wait_for(lambda: "Reconnect failed" in caplog.text)
+        assert client.last_error is not None
+        assert key not in client.last_error
+        await amp.start(HOST, amp.port)  # type: ignore[attr-defined]
+        await wait_for(lambda: "Reconnected to" in caplog.text)
+    finally:
+        await client.stop()
+    assert "Lost connection to" in caplog.text
+    assert key not in caplog.text
+
+
+async def test_reconnect_survives_serial_exceptions(
+    amp: MockAmplifier, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ESPHome serial proxies raise SerialException, not OSError, while offline."""
+    client = CXAClient(
+        SerialEndpoint(f"socket://{HOST}:{amp.port}"),  # type: ignore[attr-defined]
+        **FAST,  # type: ignore[arg-type]
+    )
+    await client.start()
+    failures = 0
+    real_open = serialx.open_serial_connection
+
+    async def flaky_open(*args: object, **kwargs: object) -> object:
+        nonlocal failures
+        if failures < 2:
+            failures += 1
+            raise serialx.SerialException("device offline")
+        return await real_open(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(serialx, "open_serial_connection", flaky_open)
+    try:
+        await amp.drop_clients()
+        await wait_for(lambda: client.reconnect_count == 1)
+        assert failures == 2
+        assert client.state.available
+    finally:
+        await client.stop()
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX pty")

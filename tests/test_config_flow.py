@@ -6,6 +6,7 @@ import socket
 from unittest.mock import patch
 
 import pytest
+import serialx
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -220,6 +221,39 @@ async def test_serial_flow_unopenable_port(hass: HomeAssistant) -> None:
         flow_id, {"model": "cxa81", "device": "/dev/does-not-exist-cxa"}
     )
     assert result["errors"] == {"base": "cannot_connect"}
+
+
+async def test_serial_flow_offline_esphome_port(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """An offline ESPHome device is a connection failure, not an unknown error."""
+
+    async def offline(*args: object, **kwargs: object) -> None:
+        raise serialx.SerialException("device offline")
+
+    monkeypatch.setattr(serialx, "open_serial_connection", offline)
+    flow_id = await _start(hass, "serial")
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"model": "cxa81", "device": "esphome://10.0.0.5/?key=c2VjcmV0"}
+    )
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert "c2VjcmV0" not in caplog.text
+
+
+async def test_serial_flow_unexpected_error_hides_url_key(
+    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def broken(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(serialx, "open_serial_connection", broken)
+    flow_id = await _start(hass, "serial")
+    result = await hass.config_entries.flow.async_configure(
+        flow_id, {"model": "cxa81", "device": "esphome://10.0.0.5/?key=c2VjcmV0"}
+    )
+    assert result["errors"] == {"base": "unknown"}
+    assert "Unexpected error while testing esphome://10.0.0.5/" in caplog.text
+    assert "c2VjcmV0" not in caplog.text
 
 
 async def test_duplicate_serial_port_aborts(hass: HomeAssistant, amp: MockAmplifier) -> None:
